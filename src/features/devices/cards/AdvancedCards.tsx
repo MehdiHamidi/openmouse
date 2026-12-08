@@ -5,8 +5,12 @@ import { Plus, Save, Trash2 } from "lucide-react";
 import {
   EGG_BUTTON_MAPPINGS,
   EGG_BUTTON_NAMES,
+  EGG_CPI_DOWNSHIFT_OPTIONS,
+  EGG_SMOOTHING_TUNING_OPTIONS,
   type EggButtonIndex,
   type EggButtonMapping,
+  type EggCpiDownshift,
+  type EggSmoothingTuning,
   type EggSpdtMode,
 } from "@openmouse/protocol/drivers/endgame/egg-op1-hid";
 import {
@@ -535,7 +539,7 @@ export function ProcessingCard({ snapshot }: { snapshot: ControlSnapshot }): Rea
         id="ripple-control-toggle"
         label={displayText(locale, lunafurySettingLabel(status, locale, "rippleControl") ?? "Ripple control")}
         value={status.rippleControl}
-        hidden={ui?.hideRippleControl === true || traits.finalmouse}
+        hidden={ui?.hideRippleControl === true || traits.finalmouse || status.eggSmoothingTuning != null}
         onChange={(next) => control.applyPulsarToggle("rippleControl", next)}
       />
       {status.atkAntiMistouchMs != null ? (
@@ -1393,6 +1397,30 @@ export function EggV2SensorCard({ snapshot }: { snapshot: ControlSnapshot }): Re
         value={status.eggLedLiftOffDisabled}
         onChange={(next) => control.applyEggLedLiftOff(next)}
       />
+      {status.eggCpiDownshift != null ? (
+        <div className="field-label spaced">
+          <span>{t(locale, "adv.eggCpiDownshift")}</span>
+          <OptionMenu
+            id="egg-cpi-downshift-select"
+            ariaLabel={t(locale, "adv.eggCpiDownshift")}
+            options={EGG_CPI_DOWNSHIFT_OPTIONS.map((mode) => ({ value: mode, label: mode }))}
+            value={status.eggCpiDownshift}
+            onChange={(next) => control.applyEggCpiDownshift(next as EggCpiDownshift)}
+          />
+        </div>
+      ) : null}
+      {status.eggSmoothingTuning != null ? (
+        <div className="field-label spaced">
+          <span>{t(locale, "adv.eggSmoothingTuning")}</span>
+          <OptionMenu
+            id="egg-smoothing-tuning-select"
+            ariaLabel={t(locale, "adv.eggSmoothingTuning")}
+            options={EGG_SMOOTHING_TUNING_OPTIONS.map((mode) => ({ value: mode, label: mode }))}
+            value={status.eggSmoothingTuning}
+            onChange={(next) => control.applyEggSmoothingTuning(next as EggSmoothingTuning)}
+          />
+        </div>
+      ) : null}
     </article>
   );
 }
