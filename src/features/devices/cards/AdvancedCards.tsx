@@ -1696,18 +1696,26 @@ export function RazerButtonCard({ snapshot }: { snapshot: ControlSnapshot }): Re
   const keyCapable = control.supportsRazerKeyMapping();
   const [layer, setLayer] = useState(0);
   const [capturing, setCapturing] = useState<{ control: RazerButtonControl; layer: number } | null>(null);
+  // The layer as of the last switch, updated synchronously so the key listener
+  // below sees a switch before the effects that tear it down have run.
+  const layerRef = useRef(0);
+  // A capture belongs to the layer it was started on; switching layers drops it
+  // rather than writing the key to a layer the user is no longer looking at.
+  const switchLayer = (next: number): void => {
+    layerRef.current = next;
+    setCapturing(null);
+    setLayer(next);
+  };
   useEffect(() => {
+    layerRef.current = 0;
     setCapturing(null);
     setLayer(0);
   }, [snapshot.activeDeviceKey]);
-  // A capture belongs to the layer it was started on; switching layers drops it
-  // rather than writing the key to a layer the user is no longer looking at.
-  useEffect(() => {
-    setCapturing(null);
-  }, [layer]);
   useEffect(() => {
     if (!capturing) return undefined;
     const onKeyDown = (event: KeyboardEvent): void => {
+      // The layer changed and this listener has not been removed yet.
+      if (capturing.layer !== layerRef.current) return;
       // A bare modifier is the start of a chord, not the key itself.
       if (isModifierCode(event.code)) return;
       event.preventDefault();
@@ -1803,7 +1811,7 @@ export function RazerButtonCard({ snapshot }: { snapshot: ControlSnapshot }): Re
             { value: 1, label: t(locale, "adv.razerLayerHypershift") },
           ]}
           value={layer}
-          onChange={setLayer}
+          onChange={switchLayer}
         />
       ) : null}
       <div className="button-remap-list">
